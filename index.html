@@ -225,7 +225,7 @@
         <!-- כפתורים מהירים -->
         <div class="quickbar">
             <button id="news-btn" class="pill" onclick="toggleNews()">📢 חדשות</button>
-            <button id="yt-btn" class="pill" onclick="togglePanel('yt-panel', 'yt-btn')">▶️ יוטיוב נקי</button>
+            <button id="yt-btn" class="pill" onclick="togglePanel('yt-panel', 'yt-btn')" style="display:none;">▶️ יוטיוב נקי</button>
             <button id="toggle-knesset-btn" class="pill" onclick="toggleKnessetSection()">🏛️ הצג שידורי כנסת</button>
             <button id="admin-btn" class="pill" onclick="openAdmin()">🛠️ מנהל</button>
         </div>
@@ -329,6 +329,24 @@
             </div>
         </div>
 
+        <!-- כלים שלא דורשים התחברות -->
+        <div style="max-width:520px; width:100%; margin:0 auto;">
+            <div class="card tool">
+                <div class="tool-head"><div class="tool-icon bg-yt">🎬</div><div><h3>הורדה מיוטיוב</h3><p class="desc">שמע או וידאו, ישר למחשב</p></div></div>
+                <input type="text" id="youtube-url" placeholder="הדבק קישור לסרטון...">
+                <select id="youtube-quality" style="width:100%;padding:11px 13px;margin:0 0 6px;border:1px solid #d8deea;border-radius:12px;font-family:inherit;background:#f8fafc;">
+                    <option value="720" selected>איכות 720p (מומלץ)</option>
+                    <option value="1080">איכות 1080p</option>
+                    <option value="480">איכות 480p</option>
+                    <option value="360">איכות 360p (קובץ קטן)</option>
+                    <option value="audio">שמע בלבד</option>
+                </select>
+                <div class="row2"><button onclick="doYoutube('direct')" class="btn-yt">⬇️ הורד ישירות</button><button onclick="doYoutube('drive')" class="btn-drive">☁️ שמור בדרייב</button></div>
+                <p class="desc" style="text-align:center;margin-top:6px;">הורדה ישירה – בלי חשבון. שמירה בדרייב – דורשת התחברות לגוגל.</p>
+                <div id="st-youtube" class="status"></div>
+            </div>
+        </div>
+
         <!-- התחברות -->
         <div id="login-section" class="card login-card">
             <div style="font-size:2.4rem;">☁️</div>
@@ -382,19 +400,6 @@
                     <input type="text" id="wife-password" placeholder="הכנס סיסמת אתר...">
                     <button onclick="doWifeScrape()" class="btn-wife">משוך כתבה למייל ולדרייב</button>
                     <div id="st-wife" class="status"></div>
-                </div>
-                <div class="card tool">
-                    <div class="tool-head"><div class="tool-icon bg-yt">🎬</div><div><h3>הורדה מיוטיוב</h3><p class="desc">הורדה למחשב או שמירה בדרייב</p></div></div>
-                    <input type="text" id="youtube-url" placeholder="הדבק קישור לסרטון...">
-                    <select id="youtube-quality" style="width:100%;padding:11px 13px;margin:0 0 6px;border:1px solid #d8deea;border-radius:12px;font-family:inherit;background:#f8fafc;">
-                        <option value="720" selected>איכות 720p (מומלץ)</option>
-                        <option value="1080">איכות 1080p</option>
-                        <option value="480">איכות 480p</option>
-                        <option value="360">איכות 360p (קובץ קטן)</option>
-                        <option value="audio">שמע בלבד</option>
-                    </select>
-                    <div class="row2"><button onclick="doYoutube('download')" class="btn-yt">⬇️ הורד למחשב</button><button onclick="doYoutube('drive')" class="btn-drive">☁️ שמור בדרייב</button></div>
-                    <div id="st-youtube" class="status"></div>
                 </div>
                 <div class="card tool">
                     <div class="tool-head"><div class="tool-icon bg-sefaria">📚</div><div><h3>ספריא</h3><p class="desc">ספר שלם כקובץ טקסט בדרייב</p></div></div>
@@ -514,14 +519,14 @@
         async function doYoutube(mode) {
             const url = document.getElementById('youtube-url').value.trim(); const st = document.getElementById('st-youtube');
             if (!url) return st.innerText = "❌ אנא הדבק קישור";
-            if (!access_token) return st.innerText = "❌ צריך להתחבר לגוגל קודם";
+            if (mode === 'drive' && !access_token) return st.innerText = "❌ לשמירה בדרייב צריך להתחבר לגוגל (או לחץ 'הורד ישירות')";
             if (ytBusy) return st.innerText = "⏳ הורדה קודמת עדיין רצה...";
             ytBusy = true;
             const quality = document.getElementById('youtube-quality').value;
-            const call = async (extra) => (await fetch(WORKER, { method: 'POST', body: JSON.stringify({ accessToken: access_token, ...extra }) })).json();
+            const call = async (extra) => (await fetch(WORKER, { method: 'POST', body: JSON.stringify({ accessToken: mode === 'drive' ? access_token : undefined, ...extra }) })).json();
             try {
                 st.innerText = "⏳ שולח בקשה...";
-                const r = await call({ type: 'yt_start', value: url, quality, temp: mode === 'download' });
+                const r = await call({ type: 'yt_start', value: url, quality, mode });
                 if (!r.success) throw new Error(r.error || "ההפעלה נכשלה");
                 const t0 = Date.now(); let s;
                 while (true) {
@@ -533,16 +538,16 @@
                     if (sec > 7200) throw new Error("נגמר הזמן");
                 }
                 if (s.status === 'error') throw new Error(s.data || "ההורדה נכשלה");
-                const f = (s.data.results || [])[0];
-                if (mode === 'download') {
-                    st.innerText = "⬇️ מעביר את הקובץ למחשב...";
-                    const fr = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.fileId)}?alt=media`, { headers: { Authorization: `Bearer ${access_token}` } });
-                    if (!fr.ok) throw new Error("ההורדה מהדרייב נכשלה (" + fr.status + ")");
-                    const blob = await fr.blob();
-                    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name;
-                    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-                    await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.fileId)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${access_token}` } });
-                    st.innerText = "✅ הקובץ ירד למחשב: " + f.name;
+                const f = (s.data.results || [])[0] || {};
+                if (mode === 'direct') {
+                    const d = s.data;
+                    const link = `${WORKER}?action=yt_file&job=${r.job_id}`;
+                    const a = document.createElement('a'); a.href = link; a.rel = 'noopener';
+                    document.body.appendChild(a); a.click(); a.remove();
+                    st.innerHTML = '';
+                    const ok = document.createElement('div'); ok.textContent = "✅ ההורדה התחילה: " + d.name;
+                    const again = document.createElement('a'); again.href = link; again.textContent = 'לא התחיל? לחץ כאן (זמין כשעתיים)';
+                    st.append(ok, again);
                 } else {
                     st.innerHTML = '';
                     const ok = document.createElement('div'); ok.textContent = "✅ נשמר בדרייב: " + f.name;

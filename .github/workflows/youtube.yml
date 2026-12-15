@@ -20,6 +20,18 @@ jobs:
         run: |
           sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q -U --pre "yt-dlp[default]" requests
+      - name: Cloudflare WARP (backup route if YouTube blocks the server)
+        continue-on-error: true
+        run: |
+          curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list > /dev/null
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq cloudflare-warp > /dev/null
+          sleep 3
+          warp-cli --accept-tos registration new
+          warp-cli --accept-tos mode proxy
+          warp-cli --accept-tos connect
+          sleep 5
+          curl -s --max-time 15 -x socks5h://127.0.0.1:40000 https://www.cloudflare.com/cdn-cgi/trace | grep -q "warp=on" && echo "WARP_OK=1" >> $GITHUB_ENV || echo "warp not available"
       - name: Cookies (optional)
         env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}

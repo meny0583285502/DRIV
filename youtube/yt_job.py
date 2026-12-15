@@ -42,7 +42,33 @@ def hook(d):
         report("running", progress=f"מוריד מיוטיוב... {pct}%")
 
 
+BLOCK_WORDS = ("not available", "isn't available", "Sign in", "bot", "429", "HTTP Error 403")
+WARP_PROXY = "socks5://127.0.0.1:40000"
+
+
 def download(url, quality):
+    """מנסה ישירות; אם יוטיוב חוסם את השרת - מנסה שוב דרך Cloudflare WARP (כתובת אחרת)."""
+    attempts = [None, {"player_client": ["tv", "web_safari", "mweb"]}]
+    if os.environ.get("WARP_OK") == "1":
+        attempts += [("proxy", None), ("proxy", {"player_client": ["tv", "web_safari", "mweb"]})]
+    last = None
+    for a in attempts:
+        proxy = WARP_PROXY if isinstance(a, tuple) else None
+        ex = a[1] if isinstance(a, tuple) else a
+        try:
+            for f in glob.glob("out/*"):
+                os.remove(f)
+            return _download(url, quality, proxy, ex)
+        except yt_dlp.utils.DownloadError as e:
+            last = e
+            if not any(w in str(e) for w in BLOCK_WORDS):
+                raise
+            print("blocked, retrying another way")
+            report("running", progress="יוטיוב חסם - מנסה בדרך אחרת...")
+    raise last
+
+
+def _download(url, quality, proxy, extractor):
     os.makedirs("out", exist_ok=True)
     if quality == "audio":
         fmt = "bestaudio[ext=m4a]/bestaudio/best"
@@ -62,6 +88,10 @@ def download(url, quality):
     }
     if os.path.exists("cookies.txt"):
         opts["cookiefile"] = "cookies.txt"
+    if proxy:
+        opts["proxy"] = proxy
+    if extractor:
+        opts["extractor_args"] = {"youtube": extractor}
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=True)
     files = sorted(glob.glob("out/*"), key=os.path.getsize, reverse=True)
@@ -122,6 +152,38 @@ class Drive:
         return rr.json()["id"], name
 
 
+DIRECT_CHUNK = 20 * 1024 * 1024
+DIRECT_MAX = 500 * 1024 * 1024
+
+
+def send_direct(path):
+    size = os.path.getsize(path)
+    if size > DIRECT_MAX:
+        raise RuntimeError(f"הקובץ גדול מדי להורדה ישירה ({size // 1048576}MB). בחר איכות נמוכה יותר או 'שמור בדרייב'.")
+    name = os.path.basename(path)
+    n = 0
+    with open(path, "rb") as fh:
+        while True:
+            data = fh.read(DIRECT_CHUNK)
+            if not data:
+                break
+            for attempt in range(5):
+                try:
+                    r = requests.post(f"{WORKER}/tg-callback", params={"op": "chunk", "job_id": JOB_ID, "n": n},
+                                      data=data, headers={"X-Callback-Secret": SECRET}, timeout=300)
+                    if r.ok:
+                        break
+                except requests.RequestException:
+                    pass
+                time.sleep(2 ** attempt)
+            else:
+                raise RuntimeError("שליחת הקובץ לשרת נכשלה")
+            n += 1
+            report("running", progress=f"מכין להורדה... {min(100, n * DIRECT_CHUNK * 100 // size)}%")
+    mime = "audio/mp4" if name.endswith(".m4a") else "video/mp4" if name.endswith(".mp4") else "application/octet-stream"
+    return {"direct": True, "name": name, "size": size, "chunks": n, "mime": mime}
+
+
 def main():
     job = cb("get_job").get("job")
     if not job:
@@ -131,17 +193,19 @@ def main():
     try:
         report("running", progress="מתחיל הורדה מיוטיוב...")
         path, title = download(args["url"], args.get("quality", "720"))
-        drive = Drive(job.get("drive_token"))
-        folder = drive.folder("DRIV_Temp" if args.get("temp") else "My_Downloads")
-        file_id, name = drive.upload(path, folder)
-        report("done", data={"results": [{"name": name, "ok": True, "fileId": file_id}]})
+        if args.get("direct"):
+            report("done", data=send_direct(path))
+        else:
+            drive = Drive(job.get("drive_token"))
+            file_id, name = drive.upload(path, drive.folder("My_Downloads"))
+            report("done", data={"results": [{"name": name, "ok": True, "fileId": file_id}]})
         print("done")
     except yt_dlp.utils.DownloadError as e:
         msg = str(e)
-        if "Sign in" in msg or "bot" in msg:
-            msg = "יוטיוב חסם את השרת (בקשת אימות). אפשר להוסיף קובץ cookies - ראה הוראות."
-        elif "Private" in msg or "unavailable" in msg:
-            msg = "הסרטון פרטי או לא זמין"
+        if any(w in msg for w in BLOCK_WORDS):
+            msg = "יוטיוב חוסם כרגע את שרת ההורדה. נסה שוב בעוד כמה דקות; אם זה חוזר - צריך להוסיף cookies (YT_COOKIES)."
+        elif "Private" in msg:
+            msg = "הסרטון פרטי"
         report("error", data=msg[:300])
         print("error DownloadError")
     except Exception as e:
