@@ -2,189 +2,291 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>Cloud Master Pro V47</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cloud Master Pro</title>
     <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/d/da/Google_Drive_logo.png">
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
-        :root { 
-            --primary: #2563eb; --secondary: #10b981; --bg-color: #f1f5f9; 
-            --card-bg: rgba(255, 255, 255, 0.95); --text-main: #1e293b; --text-muted: #64748b;
+        :root {
+            --primary: #4f46e5; --primary-dark: #3730a3; --secondary: #059669;
+            --bg-color: #f3f5fb; --card-bg: #ffffff; --line: #e5e8f1;
+            --text-main: #0f172a; --text-muted: #64748b; --radius: 18px;
+            --shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06);
         }
-        body { 
-            font-family: 'Rubik', sans-serif; background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
-            color: var(--text-main); display: flex; flex-direction: column; align-items: center; 
-            padding: 30px 20px; margin: 0; min-height: 100vh;
+        * { box-sizing: border-box; }
+        body {
+            overflow-x: hidden;
+            font-family: 'Rubik', sans-serif; margin: 0; min-height: 100vh; color: var(--text-main);
+            background:
+                radial-gradient(900px 400px at 100% -10%, rgba(79,70,229,.10), transparent 60%),
+                radial-gradient(700px 360px at -10% 10%, rgba(6,182,212,.10), transparent 60%),
+                var(--bg-color);
         }
-        .wrapper { width: 100%; max-width: 1300px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
-        
+
+        /* ---------- כותרת עליונה ---------- */
+        .topbar {
+            position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
+            background: rgba(255,255,255,.82); border-bottom: 1px solid var(--line);
+        }
+        .topbar-inner { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand img { width: 38px; height: 38px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.12)); }
+        .brand-title { font-weight: 800; font-size: 1.25rem; letter-spacing: -.3px; }
+        .brand-sub { font-size: .78rem; color: var(--text-muted); margin-top: 1px; }
+
         .user-profile {
-            display: none; background: white; padding: 8px 20px; border-radius: 30px; 
-            font-size: 0.9rem; color: var(--text-main); box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 15px;
+            display: none; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line);
+            padding: 6px 6px 6px 14px; border-radius: 999px; font-size: .85rem; box-shadow: var(--shadow);
         }
+        .user-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg,#6366f1,#06b6d4); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
         .logout-btn {
-            background: #fee2e2; color: #ef4444; border: none; padding: 4px 12px;
-            border-radius: 20px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: inherit;
+            background: #fef2f2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 999px;
+            font-weight: 600; cursor: pointer; font-family: inherit; font-size: .8rem; width: auto; margin: 0;
         }
-        .logout-btn:hover { background: #fecaca; }
+        .logout-btn:hover { background: #fee2e2; }
 
-        .card { 
-            background: var(--card-bg); padding: 24px; border-radius: 20px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.02); 
-            width: 100%; box-sizing: border-box; backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.8); transition: transform 0.2s ease;
+        .wrapper { width: 100%; max-width: 1200px; margin: 0 auto; padding: 26px 20px 50px; display: flex; flex-direction: column; gap: 22px; }
+
+        /* ---------- כפתורים מהירים ---------- */
+        .quickbar { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .pill {
+            width: auto; margin: 0; display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;
+            border-radius: 999px; font-size: .98rem; font-weight: 600; color: var(--text-main) !important;
+            background: #fff !important; border: 1px solid var(--line); box-shadow: var(--shadow);
         }
-        .card:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(0,0,0,0.06); }
-        .card h3 { margin-top: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: #334155; }
-        
-        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; width: 100%; }
-        
-        input { 
-            width: 100%; padding: 14px 16px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 12px; 
-            box-sizing: border-box; font-family: inherit; font-size: 0.95rem; background: #f8fafc; transition: all 0.2s;
+        .pill:hover { border-color: #c7d2fe; transform: translateY(-1px); filter: none; }
+        .pill.active { background: var(--text-main) !important; color: #fff !important; border-color: var(--text-main); }
+
+        /* ---------- כרטיסים ---------- */
+        .card {
+            background: var(--card-bg); padding: 22px; border-radius: var(--radius);
+            box-shadow: var(--shadow); width: 100%; border: 1px solid var(--line);
+            transition: transform .2s ease, box-shadow .2s ease;
         }
-        input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-        
-        button { 
-            width: 100%; padding: 14px; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; 
-            font-family: inherit; font-size: 1rem; color: white; margin-top: 8px; transition: all 0.2s;
+        .panel { display: none; animation: fadeIn .25s ease; }
+        .panel.open { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+        .panel-head h2 { margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+        .icon-btn { width: auto; margin: 0; padding: 8px 14px; border-radius: 10px; background: #f1f5f9; color: #334155; font-size: .85rem; }
+
+        .section-title { font-size: .85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin: 6px 4px -6px; }
+
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 18px; width: 100%; }
+        .tool { display: flex; flex-direction: column; }
+        .tool:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(15,23,42,.05), 0 16px 36px rgba(15,23,42,.09); }
+        .tool-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+        .tool-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; }
+        .tool h3 { margin: 0; font-size: 1.05rem; color: var(--text-main); }
+        .tool p.desc { margin: 2px 0 6px; color: var(--text-muted); font-size: .85rem; }
+        .tool .status { margin-top: auto; padding-top: 10px; }
+
+        input, textarea {
+            width: 100%; padding: 13px 15px; margin: 8px 0; border: 1px solid #d8deea; border-radius: 12px;
+            font-family: inherit; font-size: .95rem; background: #f8fafc; transition: all .2s; color: var(--text-main);
         }
+        input:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(79,70,229,.12); }
+
+        button {
+            width: 100%; padding: 13px; border: none; border-radius: 12px; cursor: pointer; font-weight: 600;
+            font-family: inherit; font-size: .98rem; color: white; margin-top: 6px; transition: all .2s;
+        }
+        button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        button:active { transform: translateY(0); }
+
+        .status { font-size: .86rem; text-align: center; font-weight: 500; margin-top: 10px; color: var(--primary); min-height: 18px; word-break: break-word; }
+        .status a { color: var(--primary); font-weight: 700; }
+
+        .btn-drive  { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-copy   { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .btn-pdf    { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .btn-wiki   { background: linear-gradient(135deg, #64748b, #334155); }
+        .btn-short  { background: linear-gradient(135deg, #f87171, #dc2626); }
+        .btn-scrape { background: linear-gradient(135deg, #22d3ee, #0891b2); }
+        .btn-wife   { background: linear-gradient(135deg, #f472b6, #db2777); }
+        .btn-yt     { background: linear-gradient(135deg, #fb7185, #e11d48); }
+        .btn-sefaria{ background: linear-gradient(135deg, #2dd4bf, #0d9488); }
+        .bg-drive{background:#ecfdf5} .bg-copy{background:#f5f3ff} .bg-pdf{background:#fffbeb} .bg-wiki{background:#f1f5f9}
+        .bg-short{background:#fef2f2} .bg-scrape{background:#ecfeff} .bg-wife{background:#fdf2f8} .bg-yt{background:#fff1f2} .bg-sefaria{background:#f0fdfa}
+
+        /* ---------- התחברות ---------- */
+        .login-card { max-width: 520px; margin: 0 auto; text-align: center; padding: 34px 26px; }
+        .login-card h2 { margin: 6px 0 4px; font-size: 1.35rem; }
+        .login-card p { color: var(--text-muted); margin: 0 0 18px; }
+        .btn-google { background: linear-gradient(135deg, #4f46e5, #2563eb); border-radius: 999px; font-size: 1.05rem; max-width: 320px; }
+
+        /* ---------- פיד חדשות ---------- */
+        .feed-container { background: #f8fafc; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; height: 55vh; overflow-y: auto; border: 1px solid var(--line); }
+        .chat-bubble { background: #fff; padding: 13px 17px; border-radius: 16px; border-top-right-radius: 4px; max-width: 80%; box-shadow: 0 1px 3px rgba(15,23,42,.06); cursor: pointer; border: 1px solid #eef1f6; display: flex; flex-direction: column; gap: 8px; }
+        .chat-bubble:hover { border-color: #c7d2fe; }
+        .msg-time { font-size: .74rem; color: var(--text-muted); align-self: flex-end; }
+        .msg-text { font-size: .98rem; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
+        .media-icon { background: #eef2ff; color: var(--primary); border: 1px solid #c7d2fe; padding: 6px 14px; border-radius: 999px; font-size: .84rem; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; width: fit-content; text-decoration: none; }
+        .media-icon.video { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+        /* ---------- שידורים ---------- */
+        .media-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .media-row button { width: auto; min-width: 200px; border-radius: 999px; }
+
+        /* ---------- מנהל ---------- */
+        .footer { text-align: center; }
+        .admin-link { background: transparent; color: var(--text-muted); width: auto; font-size: .85rem; margin: 0; padding: 8px 14px; }
+        .admin-link:hover { color: var(--text-main); filter: none; }
+        .admin-panel { display: none; max-width: 760px; margin: 0 auto; border-top: 4px solid #f59e0b; }
+        .admin-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+        .stat { flex: 1; min-width: 150px; background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+        .stat small { color: var(--text-muted); display: block; font-size: .8rem; }
+        .stat strong { font-size: 1.2rem; }
+        .admin-box { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; background: #fcfcfe; }
+        .admin-box b { display: block; margin-bottom: 4px; }
         #admin-panel button { background: var(--primary); color: #fff; }
-        #admin-panel textarea { border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; font-family: inherit; }
-        button:hover { filter: brightness(1.1); transform: scale(0.99); }
-        
-        .status { font-size: 0.85rem; text-align: center; font-weight: 500; margin-top: 12px; color: var(--primary); min-height: 18px; word-break: break-word;}
-        
-        .btn-drive { background: linear-gradient(135deg, #10b981, #059669); }
-        .btn-copy { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
-        .btn-pdf { background: linear-gradient(135deg, #f59e0b, #d97706); }
-        .btn-wiki { background: linear-gradient(135deg, #475569, #334155); }
-        .btn-short { background: linear-gradient(135deg, #ef4444, #dc2626); }
-        .btn-scrape { background: linear-gradient(135deg, #06b6d4, #0891b2); }
-        .btn-wife { background: linear-gradient(135deg, #ec4899, #db2777); }
-        .btn-yt { background: linear-gradient(135deg, #f43f5e, #e11d48); }
-        .btn-sefaria { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+        #admin-panel summary { cursor: pointer; font-weight: 700; }
+        .row2 { display: flex; gap: 8px; }
+        .row2 button { flex: 1; }
 
-        .feed-container { background: #f8fafc; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; height: 50vh; overflow-y: auto; border: 1px solid #e2e8f0; }
-        .chat-bubble { background: #fff; padding: 14px 18px; border-radius: 16px; border-top-right-radius: 4px; max-width: 75%; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 8px; }
-        .msg-time { font-size: 0.75rem; color: var(--text-muted); align-self: flex-end; }
-        .msg-text { font-size: 1rem; line-height: 1.5; color: var(--text-main); white-space: pre-wrap; word-wrap: break-word; }
-        
-        .media-icon { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; width: fit-content; text-decoration: none; }
-        .media-icon.video { background: #fef2f2; color: #ef4444; border-color: #fecaca; }
-        .admin-panel { background: #fffbeb; border: 1px solid #fde68a; padding: 20px; border-radius: 16px; width: 100%; max-width: 500px; display: none; box-sizing: border-box; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
-        .modal-content { background: white; padding: 30px; border-radius: 24px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
-        .modal-time { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-        .modal-text { font-size: 1.05rem; line-height: 1.6; color: var(--text-main); white-space: pre-wrap; }
-        .modal-close { display: block; margin-top: 25px; background: #cbd5e1; color: #334155; font-size: 1rem; text-align: center; }
+        /* ---------- חלון הודעה ---------- */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background: white; padding: 28px; border-radius: 22px; max-width: 520px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,.25); }
+        .modal-time { font-size: .85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+        .modal-text { font-size: 1.03rem; line-height: 1.65; white-space: pre-wrap; }
+        .modal-close { display: block; margin-top: 22px; background: #e2e8f0; color: #334155; }
+
+        @media (max-width: 600px) {
+            .brand-sub { display: none; }
+            .wrapper { padding: 18px 12px 40px; }
+            .pill { padding: 10px 16px; font-size: .9rem; }
+            .chat-bubble { max-width: 95%; }
+            #user-email-display { display: none; }
+            .brand-title { font-size: 1.05rem; }
+            .feed-container { height: 60vh; padding: 12px; }
+        }
     </style>
 </head>
 <body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Google_Drive_logo.png" alt="">
+                <div>
+                    <div class="brand-title">Cloud Master</div>
+                    <div class="brand-sub">כלים חכמים לדרייב, להורדות ולשידורים</div>
+                </div>
+            </div>
+            <div id="user-profile-container" class="user-profile">
+                <div class="user-avatar" id="user-avatar">?</div>
+                <strong id="user-email-display"></strong>
+                <button onclick="logoutGoogle()" class="logout-btn">התנתק</button>
+            </div>
+        </div>
+    </header>
+
     <div class="wrapper">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Google_Drive_logo.png" width="70" style="margin-bottom: -5px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));">
-        
-        <div id="user-profile-container" class="user-profile" style="display: none;">
-            <span>מחובר: <strong id="user-email-display"></strong></span>
-            <button onclick="logoutGoogle()" class="logout-btn">התנתק 🚪</button>
+        <!-- כפתורים מהירים -->
+        <div class="quickbar">
+            <button id="news-btn" class="pill" onclick="toggleNews()">📢 חדשות</button>
+            <button id="yt-btn" class="pill" onclick="togglePanel('yt-panel', 'yt-btn')">▶️ יוטיוב נקי</button>
+            <button id="toggle-knesset-btn" class="pill" onclick="toggleKnessetSection()">🏛️ הצג שידורי כנסת</button>
         </div>
 
-        <!-- כרטיס ראשי -->
-        <div class="card">
-            <h2 id="feed-title" style="color:var(--text-main); margin-top:0;">📢 פיד עדכונים</h2>
-            <div id="telegram-feed" class="feed-container"><div style="text-align:center; color:var(--text-muted); width:100%; margin-top: 20px;">טוען עדכונים...</div></div>
+        <!-- חדשות (נטען רק בלחיצה) -->
+        <div id="news-panel" class="card panel">
+            <div class="panel-head">
+                <h2>📢 עדכוני חדשות</h2>
+                <button class="icon-btn" onclick="loadTelegramFeed()">🔄 רענן</button>
+            </div>
+            <div id="telegram-feed" class="feed-container"></div>
             <div id="st-feed" class="status"></div>
-            
-            <hr style="border: 0; height: 1px; background: #e2e8f0; margin: 20px 0;">
-            
-            <!-- יוטיוב נקי מעקיפת סינון -->
-            <h4 style="margin: 0 0 10px 0; color: #334155; text-align: center;">הזרמת שידור יוטיוב חופשי (עוקף חסימה)</h4>
-            <input type="text" id="custom-yt-url" placeholder="הדבק כאן קישור ליוטיוב..." style="width: 100%; max-width: 350px; display: block; margin: 0 auto; text-align: center;">
-            <button id="play-yt-btn" onclick="playCustomYouTubeLive()" style="background:#8b5cf6; width: 250px; display: block; margin: 10px auto 0; border-radius: 30px;">▶️ הזרם שידור נקי</button>
+        </div>
 
-            <!-- נגן מראה של Invidious ליוטיוב -->
-            <div id="yt-container" style="display:none; margin-top:15px; width: 100%; text-align: center;">
-                <iframe id="yt-player" width="100%" height="315" style="max-width:500px; border-radius:12px; border:none; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" src="" allowfullscreen></iframe>
+        <!-- יוטיוב נקי -->
+        <div id="yt-panel" class="card panel">
+            <div class="panel-head"><h2>▶️ הזרמת יוטיוב נקי</h2></div>
+            <input type="text" id="custom-yt-url" placeholder="הדבק כאן קישור ליוטיוב..." style="text-align:center;">
+            <div class="media-row">
+                <button id="play-yt-btn" onclick="playCustomYouTubeLive()" style="background:#8b5cf6;">▶️ הזרם שידור נקי</button>
             </div>
-
-            <hr style="border: 0; height: 1px; background: #e2e8f0; margin: 20px 0;">
-
-            <!-- שידורי כנסת -->
-            <button id="toggle-knesset-btn" onclick="toggleKnessetSection()" style="background:#475569; width: 250px; display: block; margin: 20px auto 0; border-radius: 30px;">🏛️ הצג שידורי כנסת</button>
-            
-            <div id="knesset-live-container" style="display: none; width: 100%; text-align: center;">
-                <h4 style="margin: 15px 0 10px 0; color: #334155;">שידור חי מהכנסת (עוקף סינון)</h4>
-                
-                <button id="knesset-audio-btn" onclick="toggleKnessetAudio()" style="background:#dc2626; width: 250px; display: block; margin: 10px auto 0; border-radius: 30px;">📻 הפעל אודיו בלבד</button>
-                <audio id="knesset-audio-player" style="display:none;"></audio>
-
-                <button id="knesset-video-btn" onclick="toggleKnessetVideo()" style="background:#2563eb; width: 250px; display: block; margin: 10px auto 0; border-radius: 30px;">📺 הפעל וידאו</button>
-                <video id="knesset-video-player" controls style="display:none; width: 100%; max-width: 500px; margin: 15px auto; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); background: #000;"></video>
+            <div id="yt-container" style="display:none; margin-top:15px; text-align:center;">
+                <iframe id="yt-player" width="100%" height="360" style="max-width:640px; border-radius:14px; border:none; box-shadow: 0 6px 18px rgba(0,0,0,.12);" src="" allowfullscreen></iframe>
             </div>
         </div>
 
-        <div id="login-section" class="card" style="max-width: 400px; text-align: center;">
-            <p style="color:var(--text-muted); font-size: 0.95rem;">יש להתחבר כדי לשמור קבצים ישירות לדרייב.</p>
-            <button onclick="loginGoogle()" style="background:var(--primary); font-size: 1.1rem; border-radius: 30px;">התחבר לגוגל דרייב</button>
+        <!-- שידורי כנסת -->
+        <div id="knesset-live-container" class="card" style="display:none;">
+            <div class="panel-head"><h2>🏛️ שידור חי מהכנסת</h2></div>
+            <div class="media-row">
+                <button id="knesset-audio-btn" onclick="toggleKnessetAudio()" style="background:#dc2626;">📻 הפעל אודיו בלבד</button>
+                <button id="knesset-video-btn" onclick="toggleKnessetVideo()" style="background:#2563eb;">📺 הפעל וידאו</button>
+            </div>
+            <audio id="knesset-audio-player" style="display:none;"></audio>
+            <video id="knesset-video-player" controls style="display:none; width:100%; max-width:640px; margin:15px auto 0; border-radius:14px; background:#000;"></video>
         </div>
-        
+
+        <!-- התחברות -->
+        <div id="login-section" class="card login-card">
+            <div style="font-size:2.4rem;">☁️</div>
+            <h2>ברוך הבא</h2>
+            <p>התחבר עם חשבון גוגל כדי לשמור קבצים ישירות לדרייב שלך</p>
+            <button onclick="loginGoogle()" class="btn-google">התחבר לגוגל דרייב</button>
+        </div>
+
+        <!-- כלים -->
         <div id="main-ui" style="display:none; width:100%;">
             <div class="grid-container">
-                <div class="card">
-                    <h3>📤 1. שליחה לדרייב</h3>
+                <div class="card tool">
+                    <div class="tool-head"><div class="tool-icon bg-drive">📤</div><div><h3>שליחה לדרייב</h3><p class="desc">קישור ישיר לקובץ ← ישר לדרייב</p></div></div>
                     <input type="text" id="direct-url" placeholder="הדבק קישור לקובץ...">
                     <button onclick="doWork('direct_link', 'direct-url')" class="btn-drive">שמור בחשבון שלי</button>
                     <div id="st-direct-url" class="status"></div>
                 </div>
-                <div class="card">
-                    <h3>📂 2. העתקת קובץ</h3>
+                <div class="card tool">
+                    <div class="tool-head"><div class="tool-icon bg-copy">📂</div><div><h3>העתקת קובץ מדרייב</h3><p class="desc">עותק אישי מקובץ של מישהו אחר</p></div></div>
                     <input type="text" id="drive-url" placeholder="קישור לדרייב של מישהו אחר...">
                     <button onclick="doWork('drive_copy', 'drive-url')" class="btn-copy">צור עותק אישי</button>
                     <div id="st-drive-url" class="status"></div>
                 </div>
-                <div class="card">
-                    <h3>📄 3. סורק אתרים ל-PDF</h3>
+                <div class="card tool">
+                    <div class="tool-head"><div class="tool-icon bg-pdf">📄</div><div><h3>אתר ל-PDF</h3><p class="desc">המרת דף אינטרנט לקובץ PDF</p></div></div>
                     <input type="text" id="pdf-url" placeholder="כתובת אתר (URL)...">
                     <button onclick="doWork('web_to_pdf', 'pdf-url')" class="btn-pdf">המר ושמור כ-PDF</button>
                     <div id="st-pdf-url" class="status"></div>
                 </div>
-                <div class="card">
-                    <h3>📖 4. ויקיפדיה למייל</h3>
+                <div class="card tool">
+                    <div class="tool-head"><div class="tool-icon bg-wiki">📖</div><div><h3>ויקיפדיה למייל</h3><p class="desc">ערך מלא נשלח אליך במייל</p></div></div>
                     <input type="text" id="wiki-query" placeholder="שם ערך בויקיפדיה..." oninput="getWikiSuggestions(this.value)">
-                    <div id="wiki-suggestions" style="background:#fff; border-radius:8px; box-shadow:0 4px 6px rgba(0,0,0,0.1); display:none; max-height:150px; overflow-y:auto;"></div>
+                    <div id="wiki-suggestions" style="background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 6px 16px rgba(0,0,0,.08); display:none; max-height:160px; overflow-y:auto;"></div>
                     <button onclick="doWiki()" class="btn-wiki">שלח את הערך למייל</button>
                     <div id="st-wiki" class="status"></div>
                 </div>
-                <div class="card">
-                    <h3>✂️ 5. קיצור קישורים</h3>
+                <div class="card tool">
+                    <div class="tool-head"><div class="tool-icon bg-short">✂️</div><div><h3>קיצור קישורים</h3><p class="desc">קישור ארוך ← קישור קצר</p></div></div>
                     <input type="text" id="short-url" placeholder="הדבק קישור ארוך...">
-                    <button onclick="doShorten()" class="btn-short">יצר קישור מקוצר</button>
+                    <button onclick="doShorten()" class="btn-short">צור קישור מקוצר</button>
                     <div id="st-short" class="status"></div>
                 </div>
-                <div class="card">
-                    <h3>📥 6. צילום מסך אוטומטי</h3>
+                <div class="card tool">
+                    <div class="tool-head"><div class="tool-icon bg-scrape">📸</div><div><h3>צילום מסך של אתר</h3><p class="desc">צילום אוטומטי נשמר בדרייב</p></div></div>
                     <input type="text" id="scrape-url" placeholder="הדבק קישור לאתר...">
                     <button onclick="doWork('smart_scrape', 'scrape-url')" class="btn-scrape">צלם מסך ושמור</button>
                     <div id="st-scrape-url" class="status"></div>
                 </div>
-                <div class="card">
-                    <h3>🌸 7. לאשה (עמוד מוגן)</h3>
+                <div class="card tool">
+                    <div class="tool-head"><div class="tool-icon bg-wife">🌸</div><div><h3>לאשה (עמוד מוגן)</h3><p class="desc">משיכת הכתבה למייל ולדרייב</p></div></div>
                     <input type="text" id="wife-password" placeholder="הכנס סיסמת אתר...">
                     <button onclick="doWifeScrape()" class="btn-wife">משוך כתבה למייל ולדרייב</button>
                     <div id="st-wife" class="status"></div>
                 </div>
-                <div class="card">
-                    <h3>▶️ 8. הורדה מיוטיוב</h3>
+                <div class="card tool">
+                    <div class="tool-head"><div class="tool-icon bg-yt">🎬</div><div><h3>הורדה מיוטיוב</h3><p class="desc">הסרטון נשמר ישירות בדרייב</p></div></div>
                     <input type="text" id="youtube-url" placeholder="הדבק קישור לסרטון...">
                     <button onclick="doYoutube()" class="btn-yt">הזרם ישירות לדרייב</button>
                     <div id="st-youtube" class="status"></div>
                 </div>
-                <div class="card">
-                    <h3>📚 9. ספריא (הורדת ספרים)</h3>
+                <div class="card tool">
+                    <div class="tool-head"><div class="tool-icon bg-sefaria">📚</div><div><h3>ספריא</h3><p class="desc">ספר שלם כקובץ טקסט בדרייב</p></div></div>
                     <input type="text" id="sefaria-book" placeholder="ספר (למשל: שמירת הלשון)...">
-                    <label style="font-size: 0.9rem; display: flex; align-items: center; gap: 8px; margin: 10px 0; color: var(--text-muted);">
-                        <input type="checkbox" id="sefaria-tags" checked style="width: 18px; height: 18px; margin: 0; cursor: pointer;"> כלול ניקוד וטעמים
+                    <label style="font-size:.88rem; display:flex; align-items:center; gap:8px; margin:6px 0; color:var(--text-muted); cursor:pointer;">
+                        <input type="checkbox" id="sefaria-tags" checked style="width:18px; height:18px; margin:0;"> כלול ניקוד וטעמים
                     </label>
                     <button onclick="doSefaria()" class="btn-sefaria">הורד מספריא לדרייב</button>
                     <div id="st-sefaria" class="status"></div>
@@ -192,46 +294,50 @@
             </div>
         </div>
 
-        <button onclick="openAdmin()" style="background:transparent; color:var(--text-muted); width:auto; font-size:0.85rem; margin-top:10px; cursor:pointer;">כניסת מנהל 🔒</button>
-        <div id="admin-panel" class="admin-panel">
-            <h4 style="margin-top:0;">📊 נתוני אמת</h4>
-            <p style="margin:5px 0;">👥 משתמשים כרגע: <strong id="admin-online">0</strong></p>
-            <p style="margin:5px 0;">📍 אזורים פעילים: <strong id="admin-locs">-</strong></p>
-
-            <hr style="border:none;border-top:1px solid #fde68a;margin:15px 0;">
-            <h4 style="margin:0 0 8px;">✈️ טלגרם אישי → דרייב</h4>
-            <div id="tg-status" class="status" style="min-height:1.2em;"></div>
-
-            <details open style="margin:8px 0;">
-                <summary style="cursor:pointer;font-weight:bold;">🔑 התחברות לחשבון טלגרם</summary>
-                <input type="text" id="tg-phone" placeholder="מספר טלפון (למשל 0501234567)" dir="ltr">
-                <button onclick="tgLoginStart()">שלח קוד</button>
-                <input type="text" id="tg-code" placeholder="הקוד שהתקבל" dir="ltr">
-                <input type="password" id="tg-2fa" placeholder="סיסמת אימות דו-שלבי (אם יש)" dir="ltr">
-                <button onclick="tgLoginFinish()">התחבר</button>
-                <button onclick="tgLogout()" style="background:#fee2e2;color:#b91c1c;">נתק חשבון</button>
-            </details>
-
-            <div style="margin:10px 0;">
-                <b>א. העברה לפי קישור</b>
-                <textarea id="tg-links" rows="3" style="width:100%;box-sizing:border-box;" dir="ltr" placeholder="https://t.me/c/123456/789&#10;(קישור אחד בכל שורה)"></textarea>
-                <div style="display:flex;gap:8px;"><button onclick="tgTransferLinks('download')">⬇️ הורד למחשב</button><button onclick="tgTransferLinks('drive')" style="background:var(--secondary);">☁️ שמור בדרייב</button></div>
+        <!-- מנהל -->
+        <div class="footer"><button onclick="openAdmin()" class="admin-link">🔒 כניסת מנהל</button></div>
+        <div id="admin-panel" class="card admin-panel">
+            <div class="panel-head"><h2>🛠️ פאנל מנהל</h2></div>
+            <div class="admin-stats">
+                <div class="stat"><small>👥 משתמשים כרגע</small><strong id="admin-online">0</strong></div>
+                <div class="stat"><small>📍 אזורים פעילים</small><strong id="admin-locs">-</strong></div>
             </div>
 
-            <div style="margin:10px 0;">
+            <div class="admin-box">
+                <h3 style="margin:0 0 6px;">✈️ טלגרם אישי</h3>
+                <div id="tg-status" class="status" style="min-height:1.2em;"></div>
+
+                <details open style="margin:8px 0;">
+                    <summary>🔑 התחברות לחשבון טלגרם</summary>
+                    <input type="text" id="tg-phone" placeholder="מספר טלפון (למשל 0501234567)" dir="ltr">
+                    <button onclick="tgLoginStart()">שלח קוד</button>
+                    <input type="text" id="tg-code" placeholder="הקוד שהתקבל" dir="ltr">
+                    <input type="password" id="tg-2fa" placeholder="סיסמת אימות דו-שלבי (אם יש)" dir="ltr">
+                    <button onclick="tgLoginFinish()">התחבר</button>
+                    <button onclick="tgLogout()" style="background:#fee2e2;color:#b91c1c;">נתק חשבון</button>
+                </details>
+            </div>
+
+            <div class="admin-box">
+                <b>א. לפי קישור</b>
+                <textarea id="tg-links" rows="3" dir="ltr" placeholder="https://t.me/c/123456/789&#10;(קישור אחד בכל שורה)"></textarea>
+                <div class="row2"><button onclick="tgTransferLinks('download')">⬇️ הורד למחשב</button><button onclick="tgTransferLinks('drive')" style="background:var(--secondary);">☁️ שמור בדרייב</button></div>
+            </div>
+
+            <div class="admin-box">
                 <b>ב. בחירה מרשימה</b>
                 <button onclick="tgLoadChats()">טען צ'אטים</button>
                 <input type="text" id="tg-chat-filter" placeholder="סינון לפי שם..." oninput="tgRenderChats()" style="display:none;">
-                <div id="tg-chats" style="max-height:220px;overflow:auto;"></div>
+                <div id="tg-chats" style="max-height:240px;overflow:auto;"></div>
                 <div id="tg-files-box" style="display:none;">
-                    <div id="tg-files-title" style="font-weight:bold;margin:8px 0;"></div>
+                    <div id="tg-files-title" style="font-weight:bold;margin:10px 0 4px;"></div>
                     <div style="display:flex;gap:8px;align-items:center;">
                         <input type="text" id="tg-search" placeholder="חיפוש בצ'אט (שם קובץ או מילה מההודעה)..." onkeydown="if(event.key==='Enter')tgSearch()" style="margin:0;">
                         <button onclick="tgSearch()" style="width:auto;margin:0;padding:12px 18px;">🔍</button>
                     </div>
-                    <div id="tg-files" style="max-height:300px;overflow:auto;"></div>
-                    <button onclick="tgLoadFiles(true)">טען עוד</button>
-                    <div style="display:flex;gap:8px;"><button onclick="tgTransferSelected('download')">⬇️ הורד מסומנים</button><button onclick="tgTransferSelected('drive')" style="background:var(--secondary);">☁️ שמור מסומנים בדרייב</button></div>
+                    <div id="tg-files" style="max-height:320px;overflow:auto;margin-top:8px;"></div>
+                    <button onclick="tgLoadFiles(true)" style="background:#e2e8f0 !important;color:#334155 !important;">טען עוד</button>
+                    <div class="row2"><button onclick="tgTransferSelected('download')">⬇️ הורד מסומנים</button><button onclick="tgTransferSelected('drive')" style="background:var(--secondary);">☁️ שמור מסומנים בדרייב</button></div>
                 </div>
             </div>
         </div>
@@ -249,13 +355,29 @@
         const WORKER = 'https://wandering-boat-c837.meny85502.workers.dev/';
         const currentActiveChannel = 'Moshepargod';
         
-        window.onload = function() { loadTelegramFeed(); setInterval(() => loadTelegramFeed(), 60000); };
+        // החדשות נטענות רק בלחיצה על "חדשות" (ומתעדכנות כל דקה רק כשהן פתוחות)
+        let newsTimer = null;
+        function toggleNews() {
+            const panel = document.getElementById('news-panel'), btn = document.getElementById('news-btn');
+            const open = !panel.classList.contains('open');
+            panel.classList.toggle('open', open); btn.classList.toggle('active', open);
+            clearInterval(newsTimer); newsTimer = null;
+            if (open) {
+                document.getElementById('telegram-feed').innerHTML = '<div style="text-align:center; color:var(--text-muted); width:100%; margin-top:20px;">טוען עדכונים...</div>';
+                loadTelegramFeed(); newsTimer = setInterval(loadTelegramFeed, 60000);
+            }
+        }
+        function togglePanel(panelId, btnId) {
+            const open = document.getElementById(panelId).classList.toggle('open');
+            document.getElementById(btnId).classList.toggle('active', open);
+        }
 
         function initUIForLoggedInUser() {
             document.getElementById('login-section').style.display = 'none';
             document.getElementById('main-ui').style.display = 'block';
             document.getElementById('user-profile-container').style.display = 'flex';
             document.getElementById('user-email-display').innerText = userEmail;
+            document.getElementById('user-avatar').innerText = (userEmail || '?').charAt(0).toUpperCase();
         }
 
         function initGoogle() {
@@ -608,6 +730,7 @@
             if (isKnessetSectionOpen) {
                 container.style.display = 'none';
                 btn.innerHTML = "🏛️ הצג שידורי כנסת";
+                btn.classList.remove('active');
                 isKnessetSectionOpen = false;
                 
                 if (isKnessetPlaying) toggleKnessetAudio();
@@ -615,6 +738,7 @@
             } else {
                 container.style.display = 'block';
                 btn.innerHTML = "✖️ סגור שידורי כנסת";
+                btn.classList.add('active');
                 isKnessetSectionOpen = true;
             }
         }
