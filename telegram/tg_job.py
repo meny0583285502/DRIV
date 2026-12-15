@@ -255,8 +255,24 @@ async def do_list_chats(args):
             kind = "קבוצה"
         else:
             kind = "פרטי"
+        m = d.message
+        last = ""
+        if m is not None:
+            last = (m.message or "").replace("\n", " ").strip()
+            if not last:
+                if m.photo:
+                    last = "🖼️ תמונה"
+                elif m.video:
+                    last = "🎬 וידאו"
+                elif m.voice or m.audio:
+                    last = "🎵 שמע"
+                elif m.file:
+                    last = "📎 " + (m.file.name or "קובץ")
+            if len(last) > 70:
+                last = last[:70] + "…"
+        ts = int(d.date.timestamp()) if d.date else 0
         out.append({"id": str(d.id), "name": d.name or "(ללא שם)", "type": kind,
-                    "unread": d.unread_count})
+                    "unread": d.unread_count, "last": last, "ts": ts})
     await client.disconnect()
     return {"chats": out}
 

@@ -172,6 +172,18 @@
         .tg-chat-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tg-badge { font-size: .72rem; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #475569; flex-shrink: 0; }
         .tg-unread { font-size: .72rem; padding: 3px 8px; border-radius: 999px; background: #229ed9; color: #fff; font-weight: 700; flex-shrink: 0; }
+        .tg-chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+        #admin-panel .tg-chip { width: auto; margin: 0; padding: 7px 14px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: .85rem; font-weight: 600; }
+        #admin-panel .tg-chip.active { background: #1d7fc2; color: #fff; }
+        .tg-chip .cnt { opacity: .7; font-weight: 500; margin-inline-start: 4px; }
+        .tg-updated { font-size: .75rem; color: var(--text-muted); margin-top: 8px; }
+        .tg-chat-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .tg-chat-top { display: flex; align-items: center; gap: 8px; }
+        .tg-chat-time { font-size: .72rem; color: var(--text-muted); flex-shrink: 0; margin-inline-start: auto; }
+        .tg-chat-last { font-size: .8rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tg-chat-bottom { display: flex; align-items: center; gap: 8px; }
+        .tg-chat-bottom .tg-chat-last { flex: 1; min-width: 0; }
+        .tg-kind { font-size: .8rem; flex-shrink: 0; }
         .tg-files-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
         .tg-files-title { font-weight: 700; font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tg-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #eef1f6; cursor: pointer; transition: background .15s, border-color .15s; }
@@ -295,8 +307,15 @@
                     <div id="tg-chats-view">
                         <div class="row2">
                             <input type="text" id="tg-chat-filter" placeholder="🔎 סינון צ'אטים לפי שם..." oninput="tgRenderChats()" style="margin:0;">
-                            <button onclick="tgLoadChats()" class="tg-soft" style="flex:0 0 auto;width:auto;margin:0;padding:0 18px;">🔄 טען צ'אטים</button>
+                            <button onclick="tgLoadChats()" class="tg-soft" style="flex:0 0 auto;width:auto;margin:0;padding:0 18px;">🔄 רענן</button>
                         </div>
+                        <div class="tg-chips" id="tg-chips">
+                            <button class="tg-chip active" data-kind="" onclick="tgSetKind('')">הכל</button>
+                            <button class="tg-chip" data-kind="ערוץ" onclick="tgSetKind('ערוץ')">📢 ערוצים</button>
+                            <button class="tg-chip" data-kind="קבוצה" onclick="tgSetKind('קבוצה')">👥 קבוצות</button>
+                            <button class="tg-chip" data-kind="פרטי" onclick="tgSetKind('פרטי')">👤 פרטי</button>
+                        </div>
+                        <div id="tg-chats-updated" class="tg-updated"></div>
                         <div id="tg-chats" class="tg-list"></div>
                     </div>
                     <div id="tg-files-box" style="display:none;">
@@ -652,7 +671,7 @@
         function tgTab(name) {
             document.querySelectorAll('.tg-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
             document.querySelectorAll('.tg-pane').forEach(p => p.classList.toggle('open', p.id === 'tg-pane-' + name));
-            if (name === 'chats' && !tgChats.length && !tgBusy) tgLoadChats();
+            if (name === 'chats' && !tgChats.length && !tgLoadCachedChats() && !tgBusy) tgLoadChats();
         }
         function tgBackToChats() {
             document.getElementById('tg-files-box').style.display = 'none';
@@ -775,24 +794,66 @@
             await tgDoTransfer(mode, { links });
         }); }
 
+        let tgKind = '', tgChatsTs = 0;
+        function tgSetKind(k) {
+            tgKind = k;
+            document.querySelectorAll('.tg-chip').forEach(c => c.classList.toggle('active', c.dataset.kind === k));
+            tgRenderChats();
+        }
+        function tgLoadCachedChats() {
+            try {
+                const c = JSON.parse(localStorage.getItem('driv_tg_chats') || 'null');
+                if (c && c.chats) { tgChats = c.chats; tgChatsTs = c.at || 0; tgRenderChats(); return true; }
+            } catch (e) {}
+            return false;
+        }
         function tgLoadChats() { tgRun(async () => {
             const d = await tgJob('list_chats');
-            tgChats = d.chats || [];
-            document.getElementById('tg-chat-filter').style.display = 'block';
-            tgRenderChats(); tgSt(`✅ נטענו ${tgChats.length} צ'אטים`);
+            tgChats = d.chats || []; tgChatsTs = Date.now();
+            try { localStorage.setItem('driv_tg_chats', JSON.stringify({ at: tgChatsTs, chats: tgChats })); } catch (e) {}
+            tgRenderChats(); tgSt(`✅ הרשימה עודכנה (${tgChats.length} צ'אטים)`);
         }); }
+        function tgTime(ts) {
+            if (!ts) return '';
+            const d = new Date(ts * 1000), now = new Date();
+            if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+            const y = new Date(now); y.setDate(now.getDate() - 1);
+            if (d.toDateString() === y.toDateString()) return 'אתמול';
+            if (now - d < 6 * 86400000) return d.toLocaleDateString('he-IL', { weekday: 'long' });
+            return d.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: '2-digit' });
+        }
         function tgRenderChats() {
             const f = document.getElementById('tg-chat-filter').value.trim();
+            const KIND_ICON = { 'ערוץ': '📢', 'קבוצה': '👥', 'פרטי': '👤' };
+            // מונים לכל סוג
+            document.querySelectorAll('.tg-chip').forEach(c => {
+                const k = c.dataset.kind, n = tgChats.filter(x => !k || x.type === k).length;
+                const base = { '': 'הכל', 'ערוץ': '📢 ערוצים', 'קבוצה': '👥 קבוצות', 'פרטי': '👤 פרטי' }[k];
+                c.innerHTML = ''; c.append(base); if (tgChats.length) { const s = document.createElement('span'); s.className = 'cnt'; s.textContent = n; c.appendChild(s); }
+            });
+            const upd = document.getElementById('tg-chats-updated');
+            upd.textContent = tgChatsTs ? `עודכן: ${new Date(tgChatsTs).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · לחץ 🔄 רענן לעדכון` : '';
             const box = document.getElementById('tg-chats'); box.innerHTML = '';
-            tgChats.filter(c => !f || c.name.includes(f)).forEach((c, i) => {
+            const list = tgChats.filter(c => (!tgKind || c.type === tgKind) && (!f || c.name.includes(f)))
+                                .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            if (!list.length && tgChats.length) { box.innerHTML = '<div class="tg-updated" style="text-align:center;padding:14px;">אין צ\'אטים בסינון הזה</div>'; return; }
+            list.forEach((c, i) => {
                 const row = document.createElement('div'); row.className = 'tg-chat';
                 const av = document.createElement('div'); av.className = 'tg-avatar';
                 av.style.background = TG_COLORS[Math.abs(parseInt(String(c.id).slice(-3)) || i) % TG_COLORS.length];
                 av.textContent = (c.name || '?').trim().charAt(0);
+                const body = document.createElement('div'); body.className = 'tg-chat-body';
+                const top = document.createElement('div'); top.className = 'tg-chat-top';
+                const kind = document.createElement('span'); kind.className = 'tg-kind'; kind.textContent = KIND_ICON[c.type] || ''; kind.title = c.type;
                 const name = document.createElement('div'); name.className = 'tg-chat-name'; name.textContent = c.name;
-                const badge = document.createElement('span'); badge.className = 'tg-badge'; badge.textContent = c.type;
-                row.append(av, name, badge);
-                if (c.unread) { const u = document.createElement('span'); u.className = 'tg-unread'; u.textContent = c.unread; row.appendChild(u); }
+                const time = document.createElement('span'); time.className = 'tg-chat-time'; time.textContent = tgTime(c.ts);
+                top.append(kind, name, time);
+                const bottom = document.createElement('div'); bottom.className = 'tg-chat-bottom';
+                const last = document.createElement('div'); last.className = 'tg-chat-last'; last.textContent = c.last || '';
+                bottom.appendChild(last);
+                if (c.unread) { const u = document.createElement('span'); u.className = 'tg-unread'; u.textContent = c.unread; bottom.appendChild(u); }
+                body.append(top, bottom);
+                row.append(av, body);
                 row.onclick = () => {
                     tgCurrentChat = c; tgNextOffset = 0;
                     document.getElementById('tg-search').value = ''; document.getElementById('tg-files').innerHTML = '';
