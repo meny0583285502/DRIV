@@ -133,7 +133,7 @@
         .footer { text-align: center; }
         .admin-link { background: transparent; color: var(--text-muted); width: auto; font-size: .85rem; margin: 0; padding: 8px 14px; }
         .admin-link:hover { color: var(--text-main); filter: none; }
-        .admin-panel { display: none; max-width: 760px; margin: 0 auto; border-top: 4px solid #f59e0b; }
+        .admin-panel { display: none; border-top: 4px solid #f59e0b; animation: fadeIn .25s ease; }
         .admin-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
         .stat { flex: 1; min-width: 150px; background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
         .stat small { color: var(--text-muted); display: block; font-size: .8rem; }
@@ -145,6 +145,46 @@
         .row2 { display: flex; gap: 8px; }
         .row2 button { flex: 1; }
 
+        /* ---------- טלגרם ---------- */
+        .tg-wrap { margin-top: 14px; border-radius: 16px; overflow: hidden; border: 1px solid #dbeafe; background: #fff; }
+        .tg-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: linear-gradient(135deg, #229ed9, #1d7fc2); color: #fff; }
+        .tg-logo { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .tg-title { font-weight: 700; font-size: 1.05rem; }
+        .tg-sub { font-size: .8rem; opacity: .85; }
+        .tg-tabs { display: flex; gap: 4px; padding: 8px; background: #f1f7fc; border-bottom: 1px solid #dbeafe; }
+        #admin-panel .tg-tab { flex: 1; margin: 0; padding: 10px 6px; border-radius: 10px; background: transparent; color: #475569; font-size: .9rem; }
+        #admin-panel .tg-tab.active { background: #fff; color: #1d7fc2; box-shadow: 0 1px 4px rgba(15,23,42,.08); }
+        .tg-pane { display: none; padding: 14px 16px 16px; }
+        .tg-pane.open { display: block; }
+        .tg-status { display: none; margin: 12px 16px 0; padding: 10px 14px; border-radius: 12px; background: #eff6ff; color: #1e3a8a; font-size: .88rem; white-space: pre-line; text-align: right; }
+        .tg-status.show { display: block; }
+        .tg-status a { color: #1d4ed8; font-weight: 700; }
+        #admin-panel .tg-dl { background: linear-gradient(135deg, #229ed9, #1d7fc2); }
+        #admin-panel .tg-drive { background: linear-gradient(135deg, #10b981, #059669); }
+        #admin-panel .icon-btn { background: #f1f5f9; color: #334155; }
+        #admin-panel .tg-soft { background: #eef2f7; color: #334155; }
+        #admin-panel .tg-danger { background: #fef2f2; color: #b91c1c; }
+        .tg-note { margin: 0 0 6px; color: var(--text-muted); font-size: .85rem; }
+        .tg-list { max-height: 340px; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .tg-chat { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #eef1f6; background: #fff; cursor: pointer; transition: background .15s, border-color .15s; }
+        .tg-chat:hover { background: #f5faff; border-color: #bfdbfe; }
+        .tg-avatar { width: 40px; height: 40px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+        .tg-chat-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tg-badge { font-size: .72rem; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #475569; flex-shrink: 0; }
+        .tg-unread { font-size: .72rem; padding: 3px 8px; border-radius: 999px; background: #229ed9; color: #fff; font-weight: 700; flex-shrink: 0; }
+        .tg-files-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .tg-files-title { font-weight: 700; font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tg-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #eef1f6; cursor: pointer; transition: background .15s, border-color .15s; }
+        .tg-file:hover { background: #f8fafc; }
+        .tg-file.sel { background: #eff6ff; border-color: #93c5fd; }
+        .tg-file input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: #1d7fc2; }
+        .tg-ficon { width: 38px; height: 38px; border-radius: 10px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }
+        .tg-fname { font-weight: 600; font-size: .92rem; word-break: break-all; }
+        .tg-fmeta { font-size: .78rem; color: var(--text-muted); margin-top: 2px; }
+        .tg-ftext { font-size: .8rem; color: #475569; margin-top: 3px; white-space: pre-wrap; }
+        .tg-actionbar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--line); }
+        .tg-actionbar span { font-size: .85rem; color: var(--text-muted); white-space: nowrap; }
+        .tg-actionbar button { margin: 0; }
         /* ---------- חלון הודעה ---------- */
         .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
         .modal-content { background: white; padding: 28px; border-radius: 22px; max-width: 520px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,.25); }
@@ -187,6 +227,7 @@
             <button id="news-btn" class="pill" onclick="toggleNews()">📢 חדשות</button>
             <button id="yt-btn" class="pill" onclick="togglePanel('yt-panel', 'yt-btn')">▶️ יוטיוב נקי</button>
             <button id="toggle-knesset-btn" class="pill" onclick="toggleKnessetSection()">🏛️ הצג שידורי כנסת</button>
+            <button id="admin-btn" class="pill" onclick="openAdmin()">🛠️ מנהל</button>
         </div>
 
         <!-- חדשות (נטען רק בלחיצה) -->
@@ -220,6 +261,72 @@
             </div>
             <audio id="knesset-audio-player" style="display:none;"></audio>
             <video id="knesset-video-player" controls style="display:none; width:100%; max-width:640px; margin:15px auto 0; border-radius:14px; background:#000;"></video>
+        </div>
+
+        <!-- מנהל -->
+        <div id="admin-panel" class="card admin-panel">
+            <div class="panel-head">
+                <h2>🛠️ פאנל מנהל</h2>
+                <button class="icon-btn" onclick="adminLogout()">🚪 יציאה ממנהל</button>
+            </div>
+            <div class="admin-stats">
+                <div class="stat"><small>👥 משתמשים כרגע</small><strong id="admin-online">0</strong></div>
+                <div class="stat"><small>📍 אזורים פעילים</small><strong id="admin-locs">-</strong></div>
+            </div>
+
+            <div class="tg-wrap">
+                <div class="tg-header">
+                    <div class="tg-logo">✈️</div>
+                    <div><div class="tg-title">טלגרם אישי</div><div class="tg-sub">הורדה למחשב או שמירה בדרייב מכל צ'אט</div></div>
+                </div>
+                <div class="tg-tabs">
+                    <button class="tg-tab active" data-tab="links" onclick="tgTab('links')">🔗 לפי קישור</button>
+                    <button class="tg-tab" data-tab="chats" onclick="tgTab('chats')">💬 מהצ'אטים</button>
+                    <button class="tg-tab" data-tab="account" onclick="tgTab('account')">🔑 חשבון</button>
+                </div>
+                <div id="tg-status" class="tg-status"></div>
+
+                <div class="tg-pane open" id="tg-pane-links">
+                    <textarea id="tg-links" rows="3" dir="ltr" placeholder="https://t.me/c/123456/789&#10;(קישור אחד בכל שורה)"></textarea>
+                    <div class="row2"><button class="tg-dl" onclick="tgTransferLinks('download')">⬇️ הורד למחשב</button><button class="tg-drive" onclick="tgTransferLinks('drive')">☁️ שמור בדרייב</button></div>
+                </div>
+
+                <div class="tg-pane" id="tg-pane-chats">
+                    <div id="tg-chats-view">
+                        <div class="row2">
+                            <input type="text" id="tg-chat-filter" placeholder="🔎 סינון צ'אטים לפי שם..." oninput="tgRenderChats()" style="margin:0;">
+                            <button onclick="tgLoadChats()" class="tg-soft" style="flex:0 0 auto;width:auto;margin:0;padding:0 18px;">🔄 טען צ'אטים</button>
+                        </div>
+                        <div id="tg-chats" class="tg-list"></div>
+                    </div>
+                    <div id="tg-files-box" style="display:none;">
+                        <div class="tg-files-head">
+                            <button class="tg-soft" onclick="tgBackToChats()" style="width:auto;margin:0;padding:8px 14px;">→ חזרה</button>
+                            <div id="tg-files-title" class="tg-files-title"></div>
+                        </div>
+                        <div class="row2">
+                            <input type="text" id="tg-search" placeholder="חיפוש בצ'אט (שם קובץ או מילה מההודעה)..." onkeydown="if(event.key==='Enter')tgSearch()" style="margin:0;">
+                            <button onclick="tgSearch()" style="flex:0 0 auto;width:auto;margin:0;padding:0 18px;">🔍</button>
+                        </div>
+                        <div id="tg-files" class="tg-list"></div>
+                        <button class="tg-soft" onclick="tgLoadFiles(true)">טען עוד קבצים</button>
+                        <div class="tg-actionbar">
+                            <span id="tg-sel-count">לא נבחרו קבצים</span>
+                            <div class="row2" style="flex:1;"><button class="tg-dl" onclick="tgTransferSelected('download')">⬇️ הורד</button><button class="tg-drive" onclick="tgTransferSelected('drive')">☁️ לדרייב</button></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tg-pane" id="tg-pane-account">
+                    <p class="tg-note">צריך רק פעם אחת. אם החשבון כבר מחובר, אין צורך לגעת כאן.</p>
+                    <input type="text" id="tg-phone" placeholder="מספר טלפון (למשל 0501234567)" dir="ltr">
+                    <button onclick="tgLoginStart()">שלח קוד</button>
+                    <input type="text" id="tg-code" placeholder="הקוד שהתקבל" dir="ltr">
+                    <input type="password" id="tg-2fa" placeholder="סיסמת אימות דו-שלבי (אם יש)" dir="ltr">
+                    <button onclick="tgLoginFinish()">התחבר</button>
+                    <button onclick="tgLogout()" class="tg-danger">נתק את החשבון מהאתר</button>
+                </div>
+            </div>
         </div>
 
         <!-- התחברות -->
@@ -294,53 +401,6 @@
             </div>
         </div>
 
-        <!-- מנהל -->
-        <div class="footer"><button onclick="openAdmin()" class="admin-link">🔒 כניסת מנהל</button></div>
-        <div id="admin-panel" class="card admin-panel">
-            <div class="panel-head"><h2>🛠️ פאנל מנהל</h2></div>
-            <div class="admin-stats">
-                <div class="stat"><small>👥 משתמשים כרגע</small><strong id="admin-online">0</strong></div>
-                <div class="stat"><small>📍 אזורים פעילים</small><strong id="admin-locs">-</strong></div>
-            </div>
-
-            <div class="admin-box">
-                <h3 style="margin:0 0 6px;">✈️ טלגרם אישי</h3>
-                <div id="tg-status" class="status" style="min-height:1.2em;"></div>
-
-                <details open style="margin:8px 0;">
-                    <summary>🔑 התחברות לחשבון טלגרם</summary>
-                    <input type="text" id="tg-phone" placeholder="מספר טלפון (למשל 0501234567)" dir="ltr">
-                    <button onclick="tgLoginStart()">שלח קוד</button>
-                    <input type="text" id="tg-code" placeholder="הקוד שהתקבל" dir="ltr">
-                    <input type="password" id="tg-2fa" placeholder="סיסמת אימות דו-שלבי (אם יש)" dir="ltr">
-                    <button onclick="tgLoginFinish()">התחבר</button>
-                    <button onclick="tgLogout()" style="background:#fee2e2;color:#b91c1c;">נתק חשבון</button>
-                </details>
-            </div>
-
-            <div class="admin-box">
-                <b>א. לפי קישור</b>
-                <textarea id="tg-links" rows="3" dir="ltr" placeholder="https://t.me/c/123456/789&#10;(קישור אחד בכל שורה)"></textarea>
-                <div class="row2"><button onclick="tgTransferLinks('download')">⬇️ הורד למחשב</button><button onclick="tgTransferLinks('drive')" style="background:var(--secondary);">☁️ שמור בדרייב</button></div>
-            </div>
-
-            <div class="admin-box">
-                <b>ב. בחירה מרשימה</b>
-                <button onclick="tgLoadChats()">טען צ'אטים</button>
-                <input type="text" id="tg-chat-filter" placeholder="סינון לפי שם..." oninput="tgRenderChats()" style="display:none;">
-                <div id="tg-chats" style="max-height:240px;overflow:auto;"></div>
-                <div id="tg-files-box" style="display:none;">
-                    <div id="tg-files-title" style="font-weight:bold;margin:10px 0 4px;"></div>
-                    <div style="display:flex;gap:8px;align-items:center;">
-                        <input type="text" id="tg-search" placeholder="חיפוש בצ'אט (שם קובץ או מילה מההודעה)..." onkeydown="if(event.key==='Enter')tgSearch()" style="margin:0;">
-                        <button onclick="tgSearch()" style="width:auto;margin:0;padding:12px 18px;">🔍</button>
-                    </div>
-                    <div id="tg-files" style="max-height:320px;overflow:auto;margin-top:8px;"></div>
-                    <button onclick="tgLoadFiles(true)" style="background:#e2e8f0 !important;color:#334155 !important;">טען עוד</button>
-                    <div class="row2"><button onclick="tgTransferSelected('download')">⬇️ הורד מסומנים</button><button onclick="tgTransferSelected('drive')" style="background:var(--secondary);">☁️ שמור מסומנים בדרייב</button></div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <div id="msgModal" class="modal" onclick="closeModal()">
@@ -509,24 +569,68 @@
         }
         // --- כניסת מנהל: הקוד נבדק בשרת (ה-Worker), לא בדף ---
         let ADMIN_PASS = null;
+        async function adminCheck(pass) {
+            const r = await (await fetch(WORKER, { method: 'POST', body: JSON.stringify({ type: 'admin_check', adminPass: pass }) })).json();
+            return !!r.success;
+        }
         async function openAdmin() {
-            const pass = prompt("הכנס קוד מנהל:");
-            if (pass === null) return;
-            try {
-                const r = await (await fetch(WORKER, { method: 'POST', body: JSON.stringify({ type: 'admin_check', adminPass: pass }) })).json();
-                if (!r.success) { alert("קוד שגוי"); return; }
-            } catch (e) { alert("השרת לא מגיב"); return; }
+            const panel = document.getElementById('admin-panel'), btn = document.getElementById('admin-btn');
+            if (panel.style.display === 'block') { panel.style.display = 'none'; btn.classList.remove('active'); return; }
+            let pass = ADMIN_PASS;
+            if (!pass) { try { pass = localStorage.getItem('driv_admin'); } catch (e) {} }
+            let ok = false;
+            if (pass) {
+                btn.innerText = '⏳ מנהל';
+                try { ok = await adminCheck(pass); } catch (e) { btn.innerText = '🛠️ מנהל'; alert("השרת לא מגיב"); return; }
+                btn.innerText = '🛠️ מנהל';
+                if (!ok) { try { localStorage.removeItem('driv_admin'); } catch (e) {} }
+            }
+            if (!ok) {
+                pass = prompt("הכנס קוד מנהל:");
+                if (pass === null) return;
+                try { ok = await adminCheck(pass); } catch (e) { alert("השרת לא מגיב"); return; }
+                if (!ok) { alert("קוד שגוי"); return; }
+                try { localStorage.setItem('driv_admin', pass); } catch (e) {}
+            }
             ADMIN_PASS = pass;
-            document.getElementById('admin-panel').style.display = 'block';
+            panel.style.display = 'block'; btn.classList.add('active');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
             try {
                 const data = await (await fetch(`${WORKER}?action=admin_stats`)).json();
                 document.getElementById('admin-online').innerText = data.onlineUsers; document.getElementById('admin-locs').innerText = data.locations.join(', ');
             } catch(e) { document.getElementById('admin-online').innerText = "1"; document.getElementById('admin-locs').innerText = "מרכז"; }
         }
+        function adminLogout() {
+            try { localStorage.removeItem('driv_admin'); } catch (e) {}
+            ADMIN_PASS = null;
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('admin-btn').classList.remove('active');
+        }
+        function tgTab(name) {
+            document.querySelectorAll('.tg-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+            document.querySelectorAll('.tg-pane').forEach(p => p.classList.toggle('open', p.id === 'tg-pane-' + name));
+            if (name === 'chats' && !tgChats.length && !tgBusy) tgLoadChats();
+        }
+        function tgBackToChats() {
+            document.getElementById('tg-files-box').style.display = 'none';
+            document.getElementById('tg-chats-view').style.display = 'block';
+        }
+        function tgUpdateSel() {
+            const n = document.querySelectorAll('#tg-files input:checked').length;
+            document.getElementById('tg-sel-count').innerText = n ? `נבחרו ${n}` : 'לא נבחרו קבצים';
+        }
+        const TG_COLORS = ['#e17076','#faa774','#a695e7','#7bc862','#6ec9cb','#65aadd','#ee7aae'];
+        function tgFileIcon(f) {
+            const m = (f.mime || ''), n = (f.name || '').toLowerCase();
+            if (m.startsWith('video')) return '🎬'; if (m.startsWith('audio')) return '🎵'; if (m.startsWith('image')) return '🖼️';
+            if (n.endsWith('.pdf')) return '📕'; if (/\.(zip|rar|7z)$/.test(n)) return '🗜️'; if (/\.(docx?|txt)$/.test(n)) return '📝';
+            if (/\.(xlsx?|csv)$/.test(n)) return '📊'; if (/\.(apk|exe|msi)$/.test(n)) return '⚙️';
+            return '📄';
+        }
 
         // --- טלגרם אישי -> דרייב ---
         let tgChats = [], tgCurrentChat = null, tgNextOffset = 0, tgBusy = false;
-        const tgSt = (t) => { const el = document.getElementById('tg-status'); el.innerText = t; el.style.whiteSpace = 'pre-line'; };
+        const tgSt = (t) => { const el = document.getElementById('tg-status'); el.innerText = t || ''; el.classList.toggle('show', !!t); };
         const tgSleep = (ms) => new Promise(r => setTimeout(r, ms));
         function tgSize(b) { if (!b) return ''; const u = ['B','KB','MB','GB']; let i = 0; while (b >= 1024 && i < 3) { b /= 1024; i++; } return b.toFixed(i ? 1 : 0) + u[i]; }
 
@@ -572,7 +676,7 @@
             const res = d.results || [];
             const ok = res.filter(x => x.ok).length;
             const box = document.getElementById('tg-status');
-            box.innerHTML = '';
+            box.innerHTML = ''; box.classList.add('show');
             const head = document.createElement('div');
             head.textContent = `הסתיים: ${ok}/${res.length} הועברו לתיקייה Telegram_Files`;
             head.style.fontWeight = 'bold';
@@ -637,37 +741,51 @@
         function tgRenderChats() {
             const f = document.getElementById('tg-chat-filter').value.trim();
             const box = document.getElementById('tg-chats'); box.innerHTML = '';
-            tgChats.filter(c => !f || c.name.includes(f)).forEach(c => {
-                const b = document.createElement('button');
-                b.style.cssText = 'display:block;width:100%;text-align:right;margin:3px 0;background:#fff;color:#333;border:1px solid #eee;';
-                b.textContent = `${c.name}  ·  ${c.type}` + (c.unread ? `  (${c.unread})` : '');
-                b.onclick = () => { tgCurrentChat = c; tgNextOffset = 0; document.getElementById('tg-search').value = ''; document.getElementById('tg-files').innerHTML = ''; tgLoadFiles(false); };
-                box.appendChild(b);
+            tgChats.filter(c => !f || c.name.includes(f)).forEach((c, i) => {
+                const row = document.createElement('div'); row.className = 'tg-chat';
+                const av = document.createElement('div'); av.className = 'tg-avatar';
+                av.style.background = TG_COLORS[Math.abs(parseInt(String(c.id).slice(-3)) || i) % TG_COLORS.length];
+                av.textContent = (c.name || '?').trim().charAt(0);
+                const name = document.createElement('div'); name.className = 'tg-chat-name'; name.textContent = c.name;
+                const badge = document.createElement('span'); badge.className = 'tg-badge'; badge.textContent = c.type;
+                row.append(av, name, badge);
+                if (c.unread) { const u = document.createElement('span'); u.className = 'tg-unread'; u.textContent = c.unread; row.appendChild(u); }
+                row.onclick = () => {
+                    tgCurrentChat = c; tgNextOffset = 0;
+                    document.getElementById('tg-search').value = ''; document.getElementById('tg-files').innerHTML = '';
+                    document.getElementById('tg-chats-view').style.display = 'none';
+                    tgUpdateSel(); tgLoadFiles(false);
+                };
+                box.appendChild(row);
             });
         }
         function tgSearch() {
             if (!tgCurrentChat) return;
             tgNextOffset = 0; document.getElementById('tg-files').innerHTML = '';
+            tgUpdateSel();
             tgLoadFiles(false);
         }
         function tgLoadFiles(more) { tgRun(async () => {
             if (!tgCurrentChat) return;
             if (more && !tgNextOffset) return tgSt("אין עוד קבצים");
             document.getElementById('tg-files-box').style.display = 'block';
-            document.getElementById('tg-files-title').textContent = "📁 " + tgCurrentChat.name;
+            document.getElementById('tg-files-title').textContent = tgCurrentChat.name;
             const search = document.getElementById('tg-search').value.trim();
             const d = await tgJob('list_files', { chat: tgCurrentChat.id, offset_id: more ? tgNextOffset : 0, search });
             tgNextOffset = d.next_offset || 0;
             const box = document.getElementById('tg-files');
             (d.files || []).forEach(f => {
-                const row = document.createElement('label');
-                row.style.cssText = 'display:flex;gap:8px;align-items:flex-start;padding:5px;border-bottom:1px solid #f3f4f6;cursor:pointer;';
-                const cb = document.createElement('input'); cb.type = 'checkbox'; cb.style.cssText = 'width:18px;height:18px;margin:2px 0;';
+                const row = document.createElement('label'); row.className = 'tg-file';
+                const cb = document.createElement('input'); cb.type = 'checkbox';
                 cb.dataset.chat = tgCurrentChat.id; cb.dataset.msg = f.id; cb.dataset.name = f.name;
-                const txt = document.createElement('div');
-                txt.textContent = `${f.name}  ·  ${tgSize(f.size)}  ·  ${f.date}` + (f.text ? `\n${f.text}` : '');
-                txt.style.whiteSpace = 'pre-wrap'; txt.style.fontSize = '0.85rem';
-                row.appendChild(cb); row.appendChild(txt); box.appendChild(row);
+                cb.onchange = () => { row.classList.toggle('sel', cb.checked); tgUpdateSel(); };
+                const ic = document.createElement('div'); ic.className = 'tg-ficon'; ic.textContent = tgFileIcon(f);
+                const info = document.createElement('div'); info.style.minWidth = '0';
+                const nm = document.createElement('div'); nm.className = 'tg-fname'; nm.textContent = f.name;
+                const meta = document.createElement('div'); meta.className = 'tg-fmeta'; meta.textContent = [tgSize(f.size), f.date].filter(Boolean).join('  ·  ');
+                info.append(nm, meta);
+                if (f.text) { const tx = document.createElement('div'); tx.className = 'tg-ftext'; tx.textContent = f.text; info.appendChild(tx); }
+                row.append(cb, ic, info); box.appendChild(row);
             });
             const n = (d.files || []).length;
             tgSt(n ? `✅ נטענו ${n} קבצים` + (search ? ` לחיפוש "${search}"` : '') : (search ? `לא נמצאו קבצים לחיפוש "${search}"` : 'לא נמצאו קבצים'));
