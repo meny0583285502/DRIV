@@ -145,6 +145,16 @@
         .row2 { display: flex; gap: 8px; }
         .row2 button { flex: 1; }
 
+        /* ---------- צריכת משאבים ---------- */
+        .usage-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .usage-title { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: .9rem; }
+        .usage-title small { font-weight: 400; color: var(--text-muted); font-size: .75rem; }
+        .usage-row { display: flex; flex-direction: column; gap: 4px; }
+        .usage-label { display: flex; justify-content: space-between; gap: 10px; font-size: .82rem; }
+        .usage-label span:last-child { color: var(--text-muted); white-space: nowrap; }
+        .usage-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+        .usage-fill { height: 100%; border-radius: 999px; }
+        .usage-note { font-size: .82rem; color: var(--text-muted); }
         /* ---------- טלגרם ---------- */
         .tg-wrap { margin-top: 14px; border-radius: 16px; overflow: hidden; border: 1px solid #dbeafe; background: #fff; }
         .tg-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: linear-gradient(135deg, #229ed9, #1d7fc2); color: #fff; }
@@ -281,6 +291,7 @@
                 <h2>🛠️ פאנל מנהל</h2>
                 <button class="icon-btn" onclick="adminLogout()">🚪 יציאה ממנהל</button>
             </div>
+            <div id="usage-box" class="usage-box"><div class="usage-note">טוען נתוני שימוש...</div></div>
             <div class="admin-stats">
                 <div class="stat"><small>👥 משתמשים כרגע</small><strong id="admin-online">0</strong></div>
                 <div class="stat"><small>📍 אזורים פעילים</small><strong id="admin-locs">-</strong></div>
@@ -656,11 +667,53 @@
             }
             ADMIN_PASS = pass;
             panel.style.display = 'block'; btn.classList.add('active');
+            loadUsage();
             panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
             try {
                 const data = await (await fetch(`${WORKER}?action=admin_stats`)).json();
                 document.getElementById('admin-online').innerText = data.onlineUsers; document.getElementById('admin-locs').innerText = data.locations.join(', ');
             } catch(e) { document.getElementById('admin-online').innerText = "1"; document.getElementById('admin-locs').innerText = "מרכז"; }
+        }
+        async function loadUsage() {
+            const box = document.getElementById('usage-box');
+            const note = (t) => { box.innerHTML = ''; const d = document.createElement('div'); d.className = 'usage-note'; d.textContent = t; box.appendChild(d); };
+            try {
+                const r = await (await fetch(WORKER, { method: 'POST', body: JSON.stringify({ type: 'admin_usage', adminPass: ADMIN_PASS }) })).json();
+                if (!r.success || !r.usage) return note('נתוני שימוש לא זמינים');
+                const u = r.usage, L = u.limits || {}, A = u.account || {}, W = u.worker || {};
+                const fmt = (n) => Number(n || 0).toLocaleString('he-IL');
+                const bytes = (b) => { b = Number(b || 0); const s = ['B','KB','MB','GB']; let i = 0; while (b >= 1024 && i < 3) { b /= 1024; i++; } return b.toFixed(i ? 1 : 0) + ' ' + s[i]; };
+                const rows = [];
+                // [תווית, טקסט של הוורקר, ערך חשבון, מכסה, פורמט]
+                if (W.requestsToday || A.requests) rows.push(['בקשות היום', `הוורקר הזה: ${fmt(W.requestsToday)}`, A.requests, L.requests, fmt]);
+                if (W.kvReads) rows.push(['קריאות KV היום', `הוורקר הזה: ${fmt(W.kvReads)}`, A.kvReads, L.kvReads, fmt]);
+                if (W.kvWrites) rows.push(['כתיבות KV היום', `הוורקר הזה: ${fmt(W.kvWrites)}`, A.kvWrites, L.kvWrites, fmt]);
+                if (W.kvBytes) rows.push(['נפח KV', `הוורקר הזה: \u2068${bytes(W.kvBytes)}\u2069`, A.kvStorage, L.kvStorage, bytes]);
+                if (W.d1RowsRead) rows.push(['שורות D1 שנקראו היום', `הוורקר הזה: ${fmt(W.d1RowsRead)}`, A.d1RowsRead, L.d1RowsRead, fmt]);
+                if (W.d1RowsWritten) rows.push(['שורות D1 שנכתבו היום', `הוורקר הזה: ${fmt(W.d1RowsWritten)}`, A.d1RowsWritten, L.d1RowsWritten, fmt]);
+                if (W.d1Bytes) rows.push(['נפח D1', `הוורקר הזה: \u2068${bytes(W.d1Bytes)}\u2069`, A.d1Storage, L.d1Storage, bytes]);
+                box.innerHTML = '';
+                const title = document.createElement('div'); title.className = 'usage-title';
+                const t1 = document.createElement('span'); t1.textContent = '📊 צריכת משאבים היום';
+                const t2 = document.createElement('small');
+                if (u.updated) { const d = new Date(u.updated); t2.textContent = 'עודכן ' + (isNaN(d) ? u.updated : d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })); }
+                title.append(t1, t2); box.appendChild(title);
+                if (!rows.length) { const n = document.createElement('div'); n.className = 'usage-note'; n.textContent = 'אין צריכה היום'; box.appendChild(n); return; }
+                rows.forEach(([label, mine, acc, lim, f]) => {
+                    const pct = lim ? Math.min(100, (Number(acc || 0) / lim) * 100) : 0;
+                    const row = document.createElement('div'); row.className = 'usage-row';
+                    const lb = document.createElement('div'); lb.className = 'usage-label';
+                    const a = document.createElement('span'); a.textContent = `${label} · ${mine}`;
+                    const b = document.createElement('span'); const iso = (x) => '\u2068' + x + '\u2069';
+                    b.textContent = lim ? `כל החשבון: ${iso(f(acc))} / ${iso(f(lim))} (${pct.toFixed(pct < 10 ? 1 : 0)}%)` : `כל החשבון: ${iso(f(acc))}`;
+                    lb.append(a, b);
+                    const bar = document.createElement('div'); bar.className = 'usage-bar';
+                    const fill = document.createElement('div'); fill.className = 'usage-fill';
+                    fill.style.width = Math.max(pct, pct > 0 ? 1.5 : 0) + '%';
+                    fill.style.background = pct > 80 ? '#dc2626' : pct > 50 ? '#f59e0b' : '#10b981';
+                    bar.appendChild(fill); row.append(lb, bar); box.appendChild(row);
+                });
+            } catch (e) { note('נתוני שימוש לא זמינים'); }
         }
         function adminLogout() {
             try { localStorage.removeItem('driv_admin'); } catch (e) {}
