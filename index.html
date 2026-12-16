@@ -939,13 +939,14 @@
                 const ic = document.createElement('div'); ic.className = 'tg-ficon'; ic.textContent = tgFileIcon(f);
                 const info = document.createElement('div'); info.style.minWidth = '0';
                 const nm = document.createElement('div'); nm.className = 'tg-fname'; nm.textContent = f.name;
-                const meta = document.createElement('div'); meta.className = 'tg-fmeta'; meta.textContent = [tgSize(f.size), f.date].filter(Boolean).join('  ·  ');
+                const meta = document.createElement('div'); meta.className = 'tg-fmeta'; meta.textContent = [tgSize(f.size), f.ts ? new Date(f.ts * 1000).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : f.date].filter(Boolean).join('  ·  ');
                 info.append(nm, meta);
                 if (f.text) { const tx = document.createElement('div'); tx.className = 'tg-ftext'; tx.textContent = f.text; info.appendChild(tx); }
                 row.append(cb, ic, info); box.appendChild(row);
             });
             const n = (d.files || []).length;
-            tgSt(n ? `✅ נטענו ${n} קבצים` + (search ? ` לחיפוש "${search}"` : '') : (search ? `לא נמצאו קבצים לחיפוש "${search}"` : 'לא נמצאו קבצים'));
+            const newest = d.newest_ts && !more ? `\nההודעה הכי חדשה בצ'אט: ${tgTime(d.newest_ts)}${tgTime(d.newest_ts).includes(':') ? ' (היום)' : ''} · נסרקו ${d.scanned} הודעות` : '';
+            tgSt((n ? `✅ נטענו ${n} קבצים` + (search ? ` לחיפוש "${search}"` : '') : (search ? `לא נמצאו קבצים לחיפוש "${search}"` : 'לא נמצאו קבצים')) + newest);
         }); }
         function tgTransferSelected(mode) { tgRun(async () => {
             const items = [...document.querySelectorAll('#tg-files input:checked')].map(c => ({ chat: c.dataset.chat, msg_id: c.dataset.msg, name: c.dataset.name }));

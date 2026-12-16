@@ -177,6 +177,7 @@ def file_info(msg):
         "size": f.size or 0,
         "mime": f.mime_type or "application/octet-stream",
         "date": msg.date.strftime("%d/%m/%Y %H:%M") if msg.date else "",
+        "ts": int(msg.date.timestamp()) if msg.date else 0,
         "text": (msg.message or "")[:120],
     }
 
@@ -282,16 +283,20 @@ async def do_list_files(args):
     entity = await resolve(client, args["chat"])
     offset = int(args.get("offset_id") or 0)
     files, last_id, scanned = [], None, 0
+    newest_ts = 0
     search = (args.get("search") or "").strip() or None
     async for msg in client.iter_messages(entity, limit=400, offset_id=offset, search=search):
         scanned += 1
         last_id = msg.id
+        if not newest_ts and msg.date:
+            newest_ts = int(msg.date.timestamp())
         if msg.file and not msg.sticker:
             files.append(file_info(msg))
             if len(files) >= 40:
                 break
     await client.disconnect()
-    return {"files": files, "next_offset": last_id if scanned else None}
+    return {"files": files, "next_offset": last_id if scanned else None,
+            "scanned": scanned, "newest_ts": newest_ts}
 
 
 async def transfer_one(client, drive, entity, msg_id, label, idx, total_items):
